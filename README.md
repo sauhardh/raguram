@@ -1,6 +1,6 @@
-# AI Intern — Pre-Hiring Take-Home Assignment
+# RAG-URAM
 
-This repository contains the complete implementation for the AI Intern technical take-home assignment, covering Python data cleaning, basic NLP preprocessing, REST API integration with error handling, and conceptual case studies on prompt engineering, RAG, and AI safety.
+Covers Python data cleaning, basic NLP preprocessing, REST API integration with error handling, and conceptual case studies on prompt engineering, RAG, and AI safety.
 
 ---
 
@@ -25,30 +25,36 @@ raguram/
 ## 1. Environment Setup
 
 ### Prerequisites
+
 - Python 3.10+ installed
 - `pip` package manager
 
 ### Step-by-Step Instructions
 
 1. **Clone the repository:**
+
    ```bash
-   git clone <your-repo-url>
+   git clone https://github.com/sauhardh/raguram.git
    cd raguram
    ```
 
 2. **Create and activate a virtual environment:**
    - **Linux / macOS:**
+
      ```bash
      python3 -m venv .venv
      source .venv/bin/activate
      ```
+
    - **Windows:**
+
      ```cmd
      python -m venv .venv
      .venv\Scripts\activate
      ```
 
 3. **Install dependencies:**
+
    ```bash
    pip install --upgrade pip
    pip install -r requirements.txt
@@ -59,6 +65,7 @@ raguram/
 ## 2. Running the Scripts
 
 ### Part 1: Python Data Cleaning & Basic NLP
+
 Run the data cleaning and preprocessing script:
 
 ```bash
@@ -66,6 +73,7 @@ python app/task1_nlp_cleaner.py
 ```
 
 **What it does:**
+
 1. Loads raw ticket records from `data/support_tickets.json`.
 2. **Deduplicates**: Removes duplicate tickets by `ticket_id` (keeping the first occurrence).
 3. **Validates & Cleans**: Discards entries where `query` is `None`, empty, or whitespace-only; removes HTML tags (`<br>`) and trims whitespace.
@@ -75,6 +83,7 @@ python app/task1_nlp_cleaner.py
 ---
 
 ### Part 2: Public API Integration & Error Handling
+
 Run the REST API client script:
 
 ```bash
@@ -82,6 +91,7 @@ python app/task2_api_client.py
 ```
 
 **What it does:**
+
 1. **Live Request (`Test 1`)**:
    - Sends a GET request to `https://jsonplaceholder.typicode.com/posts` with a 10-second timeout.
    - Extracts the first 5 posts and transforms them into standardized documents (`doc_id`, `title`, `content`, `word_count`).
@@ -92,6 +102,7 @@ python app/task2_api_client.py
 ---
 
 ### Part 3: Prompt Engineering, RAG & AI Safety Case Studies
+
 All written answers and prompt templates for Scenarios A, B, and C are documented in [ANSWERS.md](ANSWERS.md).
 
 ---
@@ -99,11 +110,13 @@ All written answers and prompt templates for Scenarios A, B, and C are documente
 ## 3. Assumptions & Challenges Encountered
 
 ### Assumptions
+
 1. **Deduplication Strategy**: Duplicate ticket IDs (`T-101`) represent re-submissions or logging errors; keeping the first occurrence preserves the original timestamp and state.
 2. **Query Validity**: Tickets with `query: null` (`T-106`) or pure whitespace (`T-104`) provide zero actionable context and are safely excluded from the training/analytics pipeline.
 3. **HTML Sanitization**: Replaced HTML tags with a space (`" "`) before whitespace normalization (`\s+`) to prevent adjoining words from concatenating (e.g., `word<br>another` becoming `wordanother`).
 4. **Stemming over Lemmatization**: Implemented NLTK's `PorterStemmer` because it is rule-based and algorithmic, requiring no heavyweight language model downloads (unlike spaCy's `en_core_web_sm`), ensuring that anyone cloning the repo can run tests out-of-the-box.
 
 ### Challenges & Solutions
+
 1. **Path Independence**: Hardcoded relative paths break when scripts are run from different working directories (e.g. `python app/task1_nlp_cleaner.py` vs `cd app && python task1_nlp_cleaner.py`). Resolved using `pathlib.Path(__file__).resolve().parent.parent` to dynamically bind paths to the project root.
 2. **Resilience & Fallback in API Pipelines**: In production AI pipelines, an API outage shouldn't crash the orchestrator. Catching specific exceptions (`Timeout`, `ConnectionError`, `HTTPError`) and returning a typed fallback payload ensures system stability.
